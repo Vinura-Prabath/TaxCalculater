@@ -1,0 +1,244 @@
+import java.util.*;
+
+class TaxCalculator {
+
+    static Scanner input = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        while (true) {
+            System.out.println("\n===== TAX CALCULATOR =====");
+            System.out.println("1. Withholding Tax");
+            System.out.println("2. Payable Tax");
+            System.out.println("3. Income Tax");
+            System.out.println("4. SSCL Tax");
+            System.out.println("5. Leasing Payment");
+            System.out.println("0. Exit");
+            System.out.print("Select option: ");
+
+            int choice = input.nextInt();
+
+            switch (choice) {
+                case 1: withholdingTaxMenu(); break;
+                case 2: payableTax(); break;
+                case 3: incomeTax(); break;
+                case 4: ssclTax(); break;
+                case 5: leasingMenu(); break;
+                case 0: System.exit(0);
+                default: System.out.println("Invalid choice!");
+            }
+        }
+    }
+
+    // ================= WITHHOLDING TAX =================
+    static void withholdingTaxMenu() {
+        while (true) {
+            System.out.println("\n--- Withholding Tax ---");
+            System.out.println("1. Rent Tax");
+            System.out.println("2. Bank Interest Tax");
+            System.out.println("3. Dividend Tax");
+            System.out.println("0. Back");
+
+            int choice = input.nextInt();
+
+            switch (choice) {
+                case 1: rentTax(); break;
+                case 2: bankTax(); break;
+                case 3: dividendTax(); break;
+                case 0: return;
+            }
+        }
+    }
+
+    static double getValidAmount() {
+        double value;
+        while (true) {
+            System.out.print("Enter amount: ");
+            value = input.nextDouble();
+            if (value > 0) return value;
+            System.out.println("Invalid! Enter positive value.");
+        }
+    }
+
+    static void rentTax() {
+        double amount = getValidAmount();
+        if (amount <= 100000) {
+            System.out.println("No Rent Tax.");
+        } else {
+            System.out.println("Tax: " + (amount * 0.10));
+        }
+    }
+
+    static void bankTax() {
+        double amount = getValidAmount();
+        System.out.println("Tax: " + (amount * 0.05));
+    }
+
+    static void dividendTax() {
+        double amount = getValidAmount();
+        if (amount <= 100000) {
+            System.out.println("No Dividend Tax.");
+        } else {
+            System.out.println("Tax: " + (amount * 0.14));
+        }
+    }
+
+    // ================= PAYABLE TAX =================
+    static void payableTax() {
+        double salary = getValidAmount();
+        double tax = 0;
+
+        if (salary <= 100000) {
+            System.out.println("No Payable Tax.");
+            return;
+        }
+
+        salary -= 100000;
+
+        double[] rates = {0.06, 0.12, 0.18, 0.24, 0.30, 0.36};
+        double[] limits = {41667, 41667, 41667, 41667, 41667};
+
+        for (int i = 0; i < limits.length; i++) {
+            if (salary > limits[i]) {
+                tax += limits[i] * rates[i];
+                salary -= limits[i];
+            } else {
+                tax += salary * rates[i];
+                salary = 0;
+                break;
+            }
+        }
+
+        if (salary > 0) {
+            tax += salary * rates[5];
+        }
+
+        System.out.println("Payable Tax: " + tax);
+    }
+
+    // ================= INCOME TAX =================
+    static void incomeTax() {
+        double income = getValidAmount();
+        double tax = 0;
+
+        if (income <= 1200000) {
+            System.out.println("No Income Tax.");
+            return;
+        }
+
+        income -= 1200000;
+
+        double[] rates = {0.06, 0.12, 0.18, 0.24, 0.30, 0.36};
+        double limit = 500000;
+
+        for (int i = 0; i < 5; i++) {
+            if (income > limit) {
+                tax += limit * rates[i];
+                income -= limit;
+            } else {
+                tax += income * rates[i];
+                income = 0;
+                break;
+            }
+        }
+
+        if (income > 0) {
+            tax += income * rates[5];
+        }
+
+        System.out.println("Income Tax: " + tax);
+    }
+
+    // ================= SSCL TAX =================
+    static void ssclTax() {
+        double value = getValidAmount();
+
+        double saleTax = value * 0.025;
+        double afterSale = value + saleTax;
+
+        double vat = afterSale * 0.15;
+
+        double total = saleTax + vat;
+
+        System.out.println("SSCL Tax: " + total);
+    }
+
+    // ================= LEASING =================
+    static void leasingMenu() {
+        while (true) {
+            System.out.println("\n--- Leasing ---");
+            System.out.println("1. Monthly Installment");
+            System.out.println("2. Search Leasing Category");
+            System.out.println("3. Find Leasing Amount");
+            System.out.println("0. Back");
+
+            int choice = input.nextInt();
+
+            switch (choice) {
+                case 1: monthlyInstallment(); break;
+                case 2: leasingCategory(); break;
+                case 3: leasingAmount(); break;
+                case 0: return;
+            }
+        }
+    }
+
+    static void monthlyInstallment() {
+        double A = getValidAmount();
+
+        System.out.print("Enter interest rate: ");
+        double rate = input.nextDouble();
+
+        System.out.print("Enter years (max 5): ");
+        int years = input.nextInt();
+
+        if (years > 5 || rate <= 0) {
+            System.out.println("Invalid input!");
+            return;
+        }
+
+        double i = rate / 12 / 100;
+        int n = years * 12;
+
+        double payment = (A * i) / (1 - (1 / Math.pow(1 + i, n)));
+
+        System.out.println("Monthly Installment: " + payment);
+    }
+
+    static void leasingCategory() {
+        double A = getValidAmount();
+        System.out.print("Enter interest rate: ");
+        double rate = input.nextDouble();
+
+        double i = rate / 12 / 100;
+
+        for (int year = 3; year <= 5; year++) {
+            int n = year * 12;
+            double payment = (A * i) / (1 - (1 / Math.pow(1 + i, n)));
+            System.out.println(year + " years: " + payment);
+        }
+    }
+
+    static void leasingAmount() {
+        System.out.print("Enter monthly payment: ");
+        double payment = input.nextDouble();
+
+        System.out.print("Enter interest rate: ");
+        double rate = input.nextDouble();
+
+        System.out.print("Enter years: ");
+        int years = input.nextInt();
+
+        if (years > 5 || rate <= 0) {
+            System.out.println("Invalid input!");
+            return;
+        }
+
+        double i = rate / 12 / 100;
+        int n = years * 12;
+
+        double amount = payment * (1 - (1 / Math.pow(1 + i, n))) / i;
+
+        System.out.println("Leasing Amount: " + amount);
+    }
+}
